@@ -90,3 +90,20 @@
     grid-row: 1;
   }
 }
+
+
+/* CV download links in the contact section; keep the existing visual language. */
+.cv-actions {
+  margin-top: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+}
+
+@media (max-width: 520px) {
+  .cv-actions {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+}
