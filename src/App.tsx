@@ -8,43 +8,52 @@ const EMAIL = "rafi.arif2003@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/rafi-muhammad-arif-6a8568175/";
 const GITHUB = "https://github.com/rafimhmdarif";
 
-const navItems = [
-  ["Tentang", "about"],
-  ["Proyek", "projects"],
-  ["Pengalaman", "experience"],
-  ["Keahlian", "skills"],
-  ["Kontak", "contact"],
-];
+const copy = {
+  id: {
+    nav: ["Tentang", "Proyek", "Pengalaman", "Keahlian", "Kontak"], available: "Tersedia untuk kesempatan baru", role: "UI/UX Designer & Web Developer — Mahasiswa Teknik Informatika",
+    intro: "Saya membangun pengalaman digital yang fungsional, cepat, dan nyaman digunakan—dari tampilan user sampai produk berbasis web.", projectsButton: "Lihat proyek", contactButton: "Mari berbicara", based: "Based in", projectsKicker: "01 — Karya pilihan", projectsTitle: "Proyek yang saya banggakan.", projectsSub: "Proyek dan pembelajaran yang pernah saya kerjakan.",
+    prototype: "Prototipe aplikasi mobile", attendance: "Prototipe Aplikasi Absensi", attendanceDesc: "Prototipe antarmuka aplikasi absensi berbasis Flutter (halaman login, daftar, dan profil) yang saya buat saat magang mandiri di Direktorat Ajudan Jenderal TNI Angkatan Darat. Data pada tampilan adalah data contoh.",
+    learning: "Pembelajaran", independent: "Studi Independen Bersertifikat", independentDesc: "Belajar Cloud Computing, UI/UX Design, Web Development, dan Fullstack Development di PT TalentHub Digital Indonesia.", groupProject: "Proyek kelompok", carSite: "Website Jual Beli Mobil", carDesc: "Website jual beli mobil yang dikerjakan bersama tim di Universitas Widyatama.",
+    toolbox: "Toolbox", tech: "Tech stack", certificate: "Sertifikasi", certificates: "Sertifikat", certDesc: "Programming Essentials in C (Cisco), Magang Mandiri dan Studi Independen Bersertifikat.", journey: "02 — Perjalanan", journeyTitle: "Belajar dengan melakukan.", journeySub: "Pengalaman yang membentuk cara saya berpikir dan bekerja.", now: "Sekarang", nowTitle: "Sedang dipelajari & dibuat", nowDesc: "Menyusun skripsi Teknik Informatika di Universitas Widyatama sambil memperdalam pengembangan web dan Flutter.", thesis: "Skripsi", webDev: "Web Development", contactKicker: "03 — Kontak", contactTitle: "Punya ide menarik?", contactLine: "Mari bikin bareng.", footer: "© 2026 Rafi Muhammad Arif", top: "Ke bagian atas", openMenu: "Buka menu navigasi", light: "Aktifkan mode terang", dark: "Aktifkan mode gelap"
+  },
+  en: {
+    nav: ["About", "Projects", "Experience", "Skills", "Contact"], available: "Open to new opportunities", role: "UI/UX Designer & Web Developer — Informatics Engineering Student",
+    intro: "I build functional, fast, and user-friendly digital experiences—from user interfaces to web-based products.", projectsButton: "View projects", contactButton: "Let’s talk", based: "Based in", projectsKicker: "01 — Selected work", projectsTitle: "Projects I’m proud of.", projectsSub: "Projects and learning experiences I’ve worked on.",
+    prototype: "Mobile app prototype", attendance: "Attendance App Prototype", attendanceDesc: "A Flutter-based attendance app interface prototype (login, sign-up, and profile screens) created during my independent internship at the Directorate General of Adjutant of the Indonesian Army. The displayed data is sample data.",
+    learning: "Learning", independent: "Certified Independent Study", independentDesc: "Studied Cloud Computing, UI/UX Design, Web Development, and Fullstack Development at PT TalentHub Digital Indonesia.", groupProject: "Team project", carSite: "Car Marketplace Website", carDesc: "A car marketplace website developed with a team at Universitas Widyatama.",
+    toolbox: "Toolbox", tech: "Tech stack", certificate: "Certification", certificates: "Certificates", certDesc: "Programming Essentials in C (Cisco), Independent Internship, and Certified Independent Study.", journey: "02 — Journey", journeyTitle: "Learning by doing.", journeySub: "Experiences that shaped the way I think and work.", now: "Currently", nowTitle: "Currently learning & building", nowDesc: "Working on my Informatics Engineering thesis at Universitas Widyatama while deepening my web development and Flutter skills.", thesis: "Thesis", webDev: "Web Development", contactKicker: "03 — Contact", contactTitle: "Have an interesting idea?", contactLine: "Let’s build it together.", footer: "© 2026 Rafi Muhammad Arif", top: "Back to top", openMenu: "Open navigation menu", light: "Enable light mode", dark: "Enable dark mode"
+  }
+};
 
 const timeline = [
   {
-    title: "Magang Mandiri",
+    title: "Magang Mandiri", en: "Independent Internship",
     role: "Direktorat Ajudan Jenderal TNI Angkatan Darat",
     date: "Sep 2024 – Jan 2025",
   },
   {
-    title: "Studi Independen Bersertifikat",
+    title: "Studi Independen Bersertifikat", en: "Certified Independent Study",
     role: "PT TalentHub Digital Indonesia",
     date: "Feb 2024 – Jun 2024",
   },
   {
-    title: "Ketua Bidang Seni dan Olahraga",
+    title: "Ketua Bidang Seni dan Olahraga", en: "Arts and Sports Division Lead",
     role: "HIMATIF, Universitas Widyatama",
     date: "Okt 2023 – Agu 2024",
   },
   {
-    title: "Member GDSC Widyatama",
+    title: "Member GDSC Widyatama", en: "GDSC Widyatama Member",
     role: "Google Developer Student Club",
     date: "Okt 2023 – Agu 2024",
   },
   {
-    title: "Staff Divisi Seni dan Olahraga",
+    title: "Staff Divisi Seni dan Olahraga", en: "Arts and Sports Division Staff",
     role: "HIMATIF, Universitas Widyatama",
     date: "Okt 2022 – Agu 2023",
   },
 ];
 
-const techStack = ["Flutter", "Dart", "React", "HTML", "CSS", "JavaScript", "UI/UX Design"];
+const techStack = ["Figma", "UI/UX Design", "HTML", "CSS", "JavaScript", "React", "Next.js", "Node.js", "MySQL", "Flutter", "Dart", "VS Code", "Git", "GitHub", "Vercel", "Postman (Basic)"];
 
 const icons: Record<string, ReactNode> = {
   pin: (
@@ -96,6 +105,8 @@ function getInitialDark(): boolean {
 function App() {
   const [dark, setDark] = useState(getInitialDark);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [language, setLanguage] = useState<"id" | "en">(() => localStorage.getItem("rafi-language") === "en" ? "en" : "id");
+  const t = copy[language];
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -106,6 +117,8 @@ function App() {
     }
   }, [dark]);
 
+  useEffect(() => { localStorage.setItem("rafi-language", language); }, [language]);
+
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setMenuOpen(false);
@@ -114,7 +127,7 @@ function App() {
   return (
     <main>
       <header className="site-header">
-        <a className="brand" href="#about" aria-label="Ke bagian atas">
+        <a className="brand" href="#about" aria-label={t.top}>
           RA<span>.</span>
         </a>
 
@@ -122,49 +135,56 @@ function App() {
           className="menu-button"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-expanded={menuOpen}
-          aria-label="Buka menu navigasi"
+          aria-label={t.openMenu}
         >
           <span />
           <span />
         </button>
 
-        <nav className={menuOpen ? "nav-open" : ""} aria-label="Navigasi utama">
-          {navItems.map(([label, id]) => (
-            <button key={id} onClick={() => scrollTo(id)}>
+        <nav className={menuOpen ? "nav-open" : ""} aria-label="Main navigation">
+          {t.nav.map((label, index) => (
+            <button key={label} onClick={() => scrollTo(["about", "projects", "experience", "skills", "contact"][index])}>
               {label}
             </button>
           ))}
         </nav>
-
-        <button
-          className="theme-toggle"
-          onClick={() => setDark(!dark)}
-          aria-label={dark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-        >
-          <Icon name={dark ? "sun" : "moon"} />
-        </button>
+        <div className="header-controls">
+          <button
+            className="theme-toggle"
+            onClick={() => setDark(!dark)}
+            aria-label={dark ? t.light : t.dark}
+          >
+            <Icon name={dark ? "sun" : "moon"} />
+          </button>
+          <button
+            className="language-toggle"
+            onClick={() => setLanguage(language === "id" ? "en" : "id")}
+            aria-label="Switch language"
+          >
+            {language === "id" ? "EN" : "ID"}
+          </button>
+        </div>
       </header>
 
       <section className="hero section-shell" id="about">
         <div className="hero-copy">
           <div className="eyebrow">
-            <span className="status-dot" /> Tersedia untuk kesempatan baru
+            <span className="status-dot" /> {t.available}
           </div>
           <h1>
             Rafi Muhammad <span>Arif</span>
           </h1>
-          <p className="hero-role">UI/UX Designer &amp; Web Developer — Mahasiswa Teknik Informatika</p>
+          <p className="hero-role">{t.role}</p>
           <p className="hero-intro">
-            Saya membangun pengalaman digital yang fungsional, cepat, dan nyaman digunakan—dari
-            tampilan user sampai produk berbasis web.
+            {t.intro}
           </p>
 
           <div className="hero-actions">
             <button className="primary-button" onClick={() => scrollTo("projects")}>
-              Lihat proyek <Icon name="arrow" />
+              {t.projectsButton} <Icon name="arrow" />
             </button>
             <a className="text-link" href={`mailto:${EMAIL}`}>
-              Mari berbicara
+              {t.contactButton}
             </a>
           </div>
 
@@ -184,7 +204,7 @@ function App() {
             <div className="portrait-grid" />
           </div>
           <div className="hero-stamp">
-            <span>Based in</span>
+            <span>{t.based}</span>
             <strong>BDG</strong>
           </div>
         </div>
@@ -193,10 +213,10 @@ function App() {
       <section className="section-shell projects-section" id="projects">
         <div className="section-heading">
           <div>
-            <span className="section-kicker">01 — Karya pilihan</span>
-            <h2>Proyek yang saya banggakan.</h2>
+            <span className="section-kicker">{t.projectsKicker}</span>
+            <h2>{t.projectsTitle}</h2>
           </div>
-          <p>Proyek dan pembelajaran yang pernah saya kerjakan.</p>
+          <p>{t.projectsSub}</p>
         </div>
 
         <div className="bento-grid">
@@ -216,12 +236,10 @@ function App() {
             </div>
             <div className="project-content">
               <div>
-                <span className="card-label">Prototipe aplikasi mobile</span>
-                <h3>Prototipe Aplikasi Absensi</h3>
+                <span className="card-label">{t.prototype}</span>
+                <h3>{t.attendance}</h3>
                 <p>
-                  Prototipe antarmuka aplikasi absensi berbasis Flutter (halaman login, daftar, dan
-                  profil) yang saya buat saat magang mandiri di Direktorat Ajudan Jenderal TNI
-                  Angkatan Darat. Data pada tampilan adalah data contoh.
+                  {t.attendanceDesc}
                 </p>
               </div>
               <div className="tags">
@@ -239,11 +257,10 @@ function App() {
               <span />
               <div>UI</div>
             </div>
-            <span className="card-label">Pembelajaran</span>
-            <h3>Studi Independen Bersertifikat</h3>
+            <span className="card-label">{t.learning}</span>
+            <h3>{t.independent}</h3>
             <p>
-              Belajar Cloud Computing, UI/UX Design, Web Development, dan Fullstack Development di PT
-              TalentHub Digital Indonesia.
+              {t.independentDesc}
             </p>
           </article>
 
@@ -252,14 +269,14 @@ function App() {
             <div className="project-orbit" aria-hidden="true">
               <span>WEB</span>
             </div>
-            <span className="card-label">Proyek kelompok</span>
-            <h3>Website Jual Beli Mobil</h3>
-            <p>Website jual beli mobil yang dikerjakan bersama tim di Universitas Widyatama.</p>
+            <span className="card-label">{t.groupProject}</span>
+            <h3>{t.carSite}</h3>
+            <p>{t.carDesc}</p>
           </article>
 
           <article className="project-card stack-card" id="skills">
-            <span className="card-label">Toolbox</span>
-            <h3>Tech stack</h3>
+            <span className="card-label">{t.toolbox}</span>
+            <h3>{t.tech}</h3>
             <div className="stack-list">
               {techStack.map((item) => (
                 <span key={item}>{item}</span>
@@ -268,14 +285,14 @@ function App() {
           </article>
 
           <article className="project-card certificate-card">
-            <span className="card-label">Pembelajaran</span>
-            <h3>Sertifikasi</h3>
+            <span className="card-label">{t.learning}</span>
+            <h3>{t.certificates}</h3>
             <div className="certificate-row">
               <div>
                 <strong>3</strong>
-                <span>Sertifikat</span>
+                <span>{t.certificates}</span>
               </div>
-              <p>Programming Essentials in C (Cisco), Magang Mandiri dan Studi Independen Bersertifikat.</p>
+              <p>{t.certDesc}</p>
             </div>
           </article>
         </div>
@@ -285,19 +302,19 @@ function App() {
         <div className="section-shell">
           <div className="section-heading light-heading">
             <div>
-              <span className="section-kicker">02 — Perjalanan</span>
-              <h2>Belajar dengan melakukan.</h2>
+              <span className="section-kicker">{t.journey}</span>
+              <h2>{t.journeyTitle}</h2>
             </div>
-            <p>Pengalaman yang membentuk cara saya berpikir dan bekerja.</p>
+            <p>{t.journeySub}</p>
           </div>
 
           <div className="experience-layout">
             <div className="timeline">
-              {timeline.map(({ title, role, date }, index) => (
+              {timeline.map(({ title, en, role, date }, index) => (
                 <article className="timeline-item" key={`${title}-${date}`}>
                   <span className="timeline-index">0{index + 1}</span>
                   <div>
-                    <h3>{title}</h3>
+                    <h3>{language === "id" ? title : en}</h3>
                     <p>{role}</p>
                   </div>
                   <time>{date}</time>
@@ -306,16 +323,15 @@ function App() {
             </div>
 
             <aside className="learning-card">
-              <span className="card-label">Sekarang</span>
-              <h3>Sedang dipelajari & dibuat</h3>
+              <span className="card-label">{t.now}</span>
+              <h3>{t.nowTitle}</h3>
               <p>
-                Menyusun skripsi Teknik Informatika di Universitas Widyatama sambil memperdalam
-                pengembangan web dan Flutter.
+                {t.nowDesc}
               </p>
               <div className="learning-footer">
-                <span>Skripsi</span>
+                <span>{t.thesis}</span>
                 <span>Flutter</span>
-                <span>Web Development</span>
+                <span>{t.webDev}</span>
               </div>
             </aside>
           </div>
@@ -323,11 +339,11 @@ function App() {
       </section>
 
       <section className="contact-section section-shell" id="contact">
-        <span className="section-kicker">03 — Kontak</span>
+        <span className="section-kicker">{t.contactKicker}</span>
         <h2>
-          Punya ide menarik?
+          {t.contactTitle}
           <br />
-          Mari bikin bareng.
+          {t.contactLine}
         </h2>
         <a className="contact-email" href={`mailto:${EMAIL}`}>
           {EMAIL} <Icon name="arrow" />
@@ -338,7 +354,7 @@ function App() {
         <a className="brand" href="#about">
           RA<span>.</span>
         </a>
-        <p>© 2026 Rafi Muhammad Arif</p>
+        <p>{t.footer}</p>
         <div className="socials">
           <a href={LINKEDIN} target="_blank" rel="noreferrer">
             LinkedIn
