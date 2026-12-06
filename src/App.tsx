@@ -1,59 +1,417 @@
-import { useEffect, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 import profilePhoto from "./assets/rafi-profile.jpg";
 import loginShot from "./assets/prototype-login.jpg";
 import profileShot from "./assets/prototype-profile.jpg";
-import "./prototype.css";
 
 const EMAIL = "rafi.arif2003@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/rafi-muhammad-arif-6a8568175/";
 const GITHUB = "https://github.com/rafimhmdarif";
 
+type Lang = "id" | "en";
+type Filter = "all" | "web" | "mobile";
+
+const reduced =
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const sectionIds = ["about", "projects", "skills", "experience", "contact"];
+
 const copy = {
   id: {
-    nav: ["Tentang", "Proyek", "Pengalaman", "Keahlian", "Kontak"], available: "Tersedia untuk kesempatan baru", role: "UI/UX Designer & Web Developer — Mahasiswa Teknik Informatika",
-    intro: "Saya membangun pengalaman digital yang fungsional, cepat, dan nyaman digunakan—dari tampilan user sampai produk berbasis web.", projectsButton: "Lihat proyek", contactButton: "Mari berbicara", based: "Based in", projectsKicker: "01 — Karya pilihan", projectsTitle: "Proyek yang saya banggakan.", projectsSub: "Proyek dan pembelajaran yang pernah saya kerjakan.",
-    prototype: "Prototipe aplikasi mobile", attendance: "Prototipe Aplikasi Absensi", attendanceDesc: "Prototipe antarmuka aplikasi absensi berbasis Flutter (halaman login, daftar, dan profil) yang saya buat saat magang mandiri di Direktorat Ajudan Jenderal TNI Angkatan Darat. Data pada tampilan adalah data contoh.",
-    learning: "Pembelajaran", independent: "Studi Independen Bersertifikat", independentDesc: "Belajar Cloud Computing, UI/UX Design, Web Development, dan Fullstack Development di PT TalentHub Digital Indonesia.", groupProject: "Proyek kelompok", carSite: "Website Jual Beli Mobil", carDesc: "Website jual beli mobil yang dikerjakan bersama tim di Universitas Widyatama.",
-    toolbox: "Toolbox", tech: "Tech stack", certificate: "Sertifikasi", certificates: "Sertifikat", certDesc: "Programming Essentials in C (Cisco), Magang Mandiri dan Studi Independen Bersertifikat.", journey: "02 — Perjalanan", journeyTitle: "Belajar dengan melakukan.", journeySub: "Pengalaman yang membentuk cara saya berpikir dan bekerja.", now: "Sekarang", nowTitle: "Sedang dipelajari & dibuat", nowDesc: "Menyusun skripsi Teknik Informatika di Universitas Widyatama sambil memperdalam pengembangan web dan Flutter.", thesis: "Skripsi", webDev: "Web Development", contactKicker: "03 — Kontak", contactTitle: "Punya ide menarik?", contactLine: "Mari bikin bareng.", cvIndonesia: "Unduh CV Indonesia", cvEnglish: "Unduh CV Inggris", footer: "© 2026 Rafi Muhammad Arif", top: "Ke bagian atas", openMenu: "Buka menu navigasi", light: "Aktifkan mode terang", dark: "Aktifkan mode gelap"
+    nav: ["Tentang", "Proyek", "Keahlian", "Pengalaman", "Kontak"],
+    available: "Tersedia untuk kesempatan baru",
+    role: "UI/UX Designer & Web Developer — Mahasiswa Teknik Informatika",
+    roles: ["UI/UX Designer", "Web Developer", "Full-stack Builder"],
+    iAm: "Saya seorang",
+    intro:
+      "Saya membangun pengalaman digital yang fungsional, cepat, dan nyaman digunakan—dari tampilan user sampai produk berbasis web.",
+    projectsButton: "Lihat proyek",
+    contactButton: "Mari berbicara",
+    based: "Based in",
+    projectsKicker: "01 — Karya pilihan",
+    projectsTitle: "Proyek yang saya banggakan.",
+    projectsSub: "Aplikasi yang saya bangun dan sudah bisa dicoba langsung.",
+    filterAll: "Semua",
+    filterWeb: "Web",
+    filterMobile: "Mobile",
+    live: "Lihat demo",
+    code: "Kode",
+    toolboxKicker: "02 — Keahlian",
+    toolboxTitle: "Toolbox saya.",
+    toolboxSub: "Teknologi dan alat yang saya pakai sehari-hari.",
+    statProjects: "Proyek",
+    statTech: "Teknologi",
+    statCerts: "Sertifikat",
+    statExp: "Pengalaman",
+    journey: "03 — Perjalanan",
+    journeyTitle: "Belajar dengan melakukan.",
+    journeySub: "Pengalaman yang membentuk cara saya berpikir dan bekerja.",
+    now: "Sekarang",
+    nowTitle: "Sedang mempelajari & memperdalam ilmu baru.",
+    nowDesc:
+      "Saya terus mengasah kemampuan dan membuka peluang baru di dunia digital.",
+    nowItems: [
+      { title: "Flutter & Dart", text: "Memperdalam pengembangan aplikasi mobile." },
+      { title: "AI Development", text: "Mempelajari cara membangun produk dengan AI." },
+      { title: "Web Development", text: "Terus membangun proyek web full-stack." },
+      { title: "Klien jasa web", text: "Mencari klien yang butuh jasa pembuatan website." },
+      { title: "Digital Marketing", text: "Mendalami pemasaran digital." },
+      { title: "Dunia digital", text: "Mengikuti teknologi dan tren digital terbaru." },
+    ],
+    openSite: "Buka website",
+    details: "Lihat detail",
+    close: "Tutup",
+    mainFeatures: "Fitur utama",
+    gallery: "Tampilan",
+    roleLabel: "Peran",
+    contactKicker: "04 — Kontak",
+    contactTitle: "Punya ide menarik?",
+    contactLine: "Mari bikin bareng.",
+    copyEmail: "Salin email",
+    copied: "Tersalin!",
+    cvIndonesia: "Unduh CV Indonesia",
+    cvEnglish: "Unduh CV Inggris",
+    footer: "© 2026 Rafi Muhammad Arif",
+    top: "Ke bagian atas",
+    openMenu: "Buka menu navigasi",
+    light: "Aktifkan mode terang",
+    dark: "Aktifkan mode gelap",
   },
   en: {
-    nav: ["About", "Projects", "Experience", "Skills", "Contact"], available: "Open to new opportunities", role: "UI/UX Designer & Web Developer — Informatics Engineering Student",
-    intro: "I build functional, fast, and user-friendly digital experiences—from user interfaces to web-based products.", projectsButton: "View projects", contactButton: "Let’s talk", based: "Based in", projectsKicker: "01 — Selected work", projectsTitle: "Projects I’m proud of.", projectsSub: "Projects and learning experiences I’ve worked on.",
-    prototype: "Mobile app prototype", attendance: "Attendance App Prototype", attendanceDesc: "A Flutter-based attendance app interface prototype (login, sign-up, and profile screens) created during my independent internship at the Directorate General of Adjutant of the Indonesian Army. The displayed data is sample data.",
-    learning: "Learning", independent: "Certified Independent Study", independentDesc: "Studied Cloud Computing, UI/UX Design, Web Development, and Fullstack Development at PT TalentHub Digital Indonesia.", groupProject: "Team project", carSite: "Car Marketplace Website", carDesc: "A car marketplace website developed with a team at Universitas Widyatama.",
-    toolbox: "Toolbox", tech: "Tech stack", certificate: "Certification", certificates: "Certificates", certDesc: "Programming Essentials in C (Cisco), Independent Internship, and Certified Independent Study.", journey: "02 — Journey", journeyTitle: "Learning by doing.", journeySub: "Experiences that shaped the way I think and work.", now: "Currently", nowTitle: "Currently learning & building", nowDesc: "Working on my Informatics Engineering thesis at Universitas Widyatama while deepening my web development and Flutter skills.", thesis: "Thesis", webDev: "Web Development", contactKicker: "03 — Contact", contactTitle: "Have an interesting idea?", contactLine: "Let’s build it together.", cvIndonesia: "Download CV (Indonesian)", cvEnglish: "Download CV (English)", footer: "© 2026 Rafi Muhammad Arif", top: "Back to top", openMenu: "Open navigation menu", light: "Enable light mode", dark: "Enable dark mode"
-  }
+    nav: ["About", "Projects", "Skills", "Experience", "Contact"],
+    available: "Open to new opportunities",
+    role: "UI/UX Designer & Web Developer — Informatics Engineering Student",
+    roles: ["UI/UX Designer", "Web Developer", "Full-stack Builder"],
+    iAm: "I'm a",
+    intro:
+      "I build functional, fast, and user-friendly digital experiences—from user interfaces to web-based products.",
+    projectsButton: "View projects",
+    contactButton: "Let’s talk",
+    based: "Based in",
+    projectsKicker: "01 — Selected work",
+    projectsTitle: "Projects I’m proud of.",
+    projectsSub: "Apps I built that you can try out right now.",
+    filterAll: "All",
+    filterWeb: "Web",
+    filterMobile: "Mobile",
+    live: "Live demo",
+    code: "Code",
+    toolboxKicker: "02 — Skills",
+    toolboxTitle: "My toolbox.",
+    toolboxSub: "Technologies and tools I use day to day.",
+    statProjects: "Projects",
+    statTech: "Technologies",
+    statCerts: "Certificates",
+    statExp: "Experiences",
+    journey: "03 — Journey",
+    journeyTitle: "Learning by doing.",
+    journeySub: "Experiences that shaped the way I think and work.",
+    now: "Right now",
+    nowTitle: "Learning & deepening new skills.",
+    nowDesc:
+      "I keep sharpening my skills and opening up new opportunities in the digital world.",
+    nowItems: [
+      { title: "Flutter & Dart", text: "Going deeper into mobile app development." },
+      { title: "AI Development", text: "Learning how to build products with AI." },
+      { title: "Web Development", text: "Building more full-stack web projects." },
+      { title: "Web clients", text: "Looking for clients who need website services." },
+      { title: "Digital Marketing", text: "Learning digital marketing." },
+      { title: "Digital world", text: "Keeping up with the latest digital tech and trends." },
+    ],
+    openSite: "Open website",
+    details: "View details",
+    close: "Close",
+    mainFeatures: "Key features",
+    gallery: "Screens",
+    roleLabel: "Role",
+    contactKicker: "04 — Contact",
+    contactTitle: "Have an interesting idea?",
+    contactLine: "Let’s build it together.",
+    copyEmail: "Copy email",
+    copied: "Copied!",
+    cvIndonesia: "Download CV (Indonesian)",
+    cvEnglish: "Download CV (English)",
+    footer: "© 2026 Rafi Muhammad Arif",
+    top: "Back to top",
+    openMenu: "Open navigation menu",
+    light: "Enable light mode",
+    dark: "Enable dark mode",
+  },
 };
+
+type Project = {
+  id: string;
+  type: Exclude<Filter, "all">;
+  title: Record<Lang, string>;
+  label: Record<Lang, string>;
+  desc: Record<Lang, string>;
+  role: Record<Lang, string>;
+  features: Record<Lang, string[]>;
+  note?: Record<Lang, string>;
+  tags: string[];
+  live?: string;
+  code?: string;
+};
+
+const soloRole = { id: "Pengembang tunggal (full-stack)", en: "Solo developer (full-stack)" };
+
+const projects: Project[] = [
+  {
+    id: "rma",
+    type: "web",
+    title: { id: "RMA Motors", en: "RMA Motors" },
+    label: { id: "Proyek pribadi · Full-stack", en: "Personal project · Full-stack" },
+    desc: {
+      id: "Marketplace mobil bekas: pencarian dan filter, galeri foto, favorit, pasang iklan, dan checkout dengan simulasi pembayaran. Dibangun ulang dari proyek kelompok kuliah.",
+      en: "A used-car marketplace: search and filters, photo galleries, favorites, seller listings, and checkout with simulated payment. Rebuilt from a university group project.",
+    },
+    role: soloRole,
+    features: {
+      id: [
+        "Pencarian dan filter (merek, model, tahun, transmisi) dengan pengurutan harga",
+        "Galeri foto di setiap mobil, lengkap dengan thumbnail dan navigasi",
+        "Favorit, serta pasang iklan: tambah, ubah, hapus, dan tandai terjual (hingga 4 foto per mobil)",
+        "Checkout dengan simulasi pembayaran dan status pesanan",
+        "Login aman: sesi cookie httpOnly dan password ter-hash (bcrypt)",
+        "Mencegah pemesanan ganda lewat transaksi database; foto di Vercel Blob, database PostgreSQL di Neon",
+      ],
+      en: [
+        "Search and filters (brand, model, year, transmission) with price sorting",
+        "A photo gallery on every car, with thumbnails and navigation",
+        "Favorites, plus seller listings: add, edit, delete, and mark as sold (up to 4 photos per car)",
+        "Checkout with simulated payment and order status",
+        "Secure login: httpOnly cookie sessions and hashed passwords (bcrypt)",
+        "Double-booking prevented with database transactions; photos on Vercel Blob, PostgreSQL on Neon",
+      ],
+    },
+    note: {
+      id: "Dibangun ulang dari proyek kelompok kuliah. Pembayaran hanya simulasi, dan data mobil hanya contoh.",
+      en: "Rebuilt from a university group project. Payments are simulated and the car data is sample data.",
+    },
+    tags: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"],
+    live: "https://rma-motors.vercel.app",
+    code: "https://github.com/rafimhmdarif/RMA-Motors",
+  },
+  {
+    id: "nusair",
+    type: "web",
+    title: { id: "NUSAIR", en: "NUSAIR" },
+    label: { id: "Proyek pribadi · Full-stack", en: "Personal project · Full-stack" },
+    desc: {
+      id: "Website eksplorasi wisata Indonesia: 18 destinasi dengan pencarian dan filter, pemesanan tiket, simulasi pembayaran, dan login dengan JWT.",
+      en: "An Indonesian travel exploration site: 18 destinations with search and filters, ticket booking, simulated payment, and JWT-based login.",
+    },
+    role: soloRole,
+    features: {
+      id: [
+        "Menjelajahi 18 destinasi wisata (populer dan hidden gems) dengan pencarian dan filter kategori",
+        "Halaman detail destinasi berisi informasi dan harga tiket",
+        "Pemesanan tiket dengan total harga otomatis dan simulasi pembayaran (QRIS, transfer bank, e-wallet)",
+        "Halaman My Booking untuk riwayat pemesanan dan status pembayaran",
+        "Register dan login dengan autentikasi JWT",
+        "Monorepo: frontend Next.js dan backend NestJS dengan Prisma + PostgreSQL (Neon), di-deploy di Vercel",
+      ],
+      en: [
+        "Browse 18 tourist destinations (popular and hidden gems) with search and category filters",
+        "Destination detail pages with information and ticket prices",
+        "Ticket booking with automatic totals and simulated payment (QRIS, bank transfer, e-wallet)",
+        "A My Booking page for booking history and payment status",
+        "Register and login with JWT authentication",
+        "Monorepo: Next.js frontend and NestJS backend with Prisma + PostgreSQL (Neon), deployed on Vercel",
+      ],
+    },
+    note: {
+      id: "Pembayaran hanya simulasi dan tidak terhubung ke payment gateway sungguhan.",
+      en: "Payment is simulated and not connected to a real payment gateway.",
+    },
+    tags: ["Next.js", "NestJS", "Prisma", "PostgreSQL", "JWT"],
+    live: "https://nusair.vercel.app",
+    code: "https://github.com/rafimhmdarif/nusair",
+  },
+  {
+    id: "attendance",
+    type: "mobile",
+    title: { id: "Prototipe Aplikasi Absensi", en: "Attendance App Prototype" },
+    label: { id: "Prototipe aplikasi mobile", en: "Mobile app prototype" },
+    desc: {
+      id: "Prototipe antarmuka aplikasi absensi berbasis Flutter (halaman login, daftar, dan profil) yang saya buat saat magang mandiri di Direktorat Ajudan Jenderal TNI Angkatan Darat. Data pada tampilan adalah data contoh.",
+      en: "A Flutter-based attendance app interface prototype (login, sign-up, and profile screens) created during my independent internship at the Directorate General of Adjutant of the Indonesian Army. The displayed data is sample data.",
+    },
+    role: { id: "Pembuat prototipe antarmuka", en: "Interface prototype developer" },
+    features: {
+      id: [
+        "Halaman login, daftar, dan profil",
+        "Dibuat dengan Flutter dan Dart",
+        "Dibuat saat magang mandiri di Direktorat Ajudan Jenderal TNI Angkatan Darat (Sep 2024 – Jan 2025)",
+      ],
+      en: [
+        "Login, sign-up, and profile screens",
+        "Built with Flutter and Dart",
+        "Created during my independent internship at the Directorate General of Adjutant of the Indonesian Army (Sep 2024 – Jan 2025)",
+      ],
+    },
+    note: {
+      id: "Ini prototipe antarmuka. Data pada tampilan adalah data contoh.",
+      en: "This is an interface prototype. The displayed data is sample data.",
+    },
+    tags: ["Flutter", "Dart"],
+  },
+  {
+    id: "study",
+    type: "web",
+    title: { id: "CybersJob — Desain UI/UX Portal Lowongan Kerja", en: "CybersJob — Job Portal UI/UX Design" },
+    label: { id: "Final project Studi Independen · UI/UX", en: "Independent Study final project · UI/UX" },
+    desc: {
+      id: "Desain UI/UX portal lowongan kerja CybersJob untuk final project Studi Independen Bersertifikat di PT TalentHub Digital Indonesia. Di proyek tim ini, saya berperan sebagai UI/UX designer.",
+      en: "UI/UX design of the CybersJob job portal for the final project of the Certified Independent Study at PT TalentHub Digital Indonesia. In this team project, I worked as the UI/UX designer.",
+    },
+    role: { id: "UI/UX Designer (proyek tim)", en: "UI/UX Designer (team project)" },
+    features: {
+      id: [
+        "Beranda dengan banner utama dan navigasi menu",
+        "Halaman Lowongan Kerja dengan pencarian, filter lokasi, dan kategori program",
+        "Halaman Program & Events beserta pencarian",
+        "Bantuan & Tips dalam bentuk daftar artikel",
+        "Halaman pendaftaran kandidat dan halaman Kemitraan dengan paket (Basic dan Premium)",
+        "Footer, serta tombol bantuan yang selalu terlihat",
+      ],
+      en: [
+        "Home page with a main banner and navigation menu",
+        "Job listings page with search, location filter, and program categories",
+        "Programs & Events page with search",
+        "Help & Tips as an article list",
+        "Candidate registration page and a Partnership page with packages (Basic and Premium)",
+        "A footer, plus an always-visible help button",
+      ],
+    },
+    note: {
+      id: "Ini desain UI/UX untuk proyek tim, bukan situs yang online. Kode sumbernya tidak tersedia, jadi hasilnya ditampilkan lewat screenshot desain.",
+      en: "This is the UI/UX design for a team project, not a live site. The source code is not available, so the work is shown through design screenshots.",
+    },
+    tags: ["UI/UX Design", "Figma", "Web Design"],
+  },
+];
+
+// Screenshot desain CybersJob: file src/assets/study-*.png (urut sesuai nama file).
+const studyModules = import.meta.glob<string>("./assets/study-*.{jpg,jpeg,png,webp}", {
+  eager: true,
+  import: "default",
+});
+
+// Screenshot beranda situs yang sudah online: src/assets/shot-rma.jpg dan shot-nusair.jpg.
+const siteShotModules = import.meta.glob<string>("./assets/shot-*.{jpg,jpeg,png,webp}", {
+  eager: true,
+  import: "default",
+});
+
+function siteShot(name: string): string | undefined {
+  return Object.entries(siteShotModules).find(([path]) => path.includes(`shot-${name}.`))?.[1];
+}
+
+type Shot = { src: string; caption: Record<Lang, string> };
+
+const studyCaptions: Record<string, Record<Lang, string>> = {
+  beranda: { id: "Beranda", en: "Home" },
+  lowongan: { id: "Lowongan Kerja", en: "Job listings" },
+  program: { id: "Program & Events", en: "Programs & Events" },
+  artikel: { id: "Bantuan & Tips (Artikel)", en: "Help & Tips (Articles)" },
+  kandidat: { id: "Pendaftaran Kandidat", en: "Candidate registration" },
+  kemitraan: { id: "Kemitraan", en: "Partnership" },
+  footer: { id: "Footer", en: "Footer" },
+};
+
+const studyShots: Shot[] = Object.entries(studyModules)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, src]) => {
+    const key = Object.keys(studyCaptions).find((k) => path.includes(k));
+    return {
+      src,
+      caption: (key && studyCaptions[key]) || { id: "Screenshot", en: "Screenshot" },
+    };
+  });
+
+function galleryOf(id: string): Shot[] {
+  if (id === "attendance") {
+    return [
+      { src: loginShot, caption: { id: "Login", en: "Login" } },
+      { src: profileShot, caption: { id: "Profil", en: "Profile" } },
+    ];
+  }
+  if (id === "study") return studyShots;
+  if (id === "rma" || id === "nusair") {
+    const src = siteShot(id);
+    return src ? [{ src, caption: { id: "Beranda", en: "Home page" } }] : [];
+  }
+  return [];
+}
 
 const timeline = [
   {
-    title: "Magang Mandiri", en: "Independent Internship",
+    title: "Magang Mandiri",
+    en: "Independent Internship",
     role: "Direktorat Ajudan Jenderal TNI Angkatan Darat",
     date: "Sep 2024 – Jan 2025",
   },
   {
-    title: "Studi Independen Bersertifikat", en: "Certified Independent Study",
+    title: "Studi Independen Bersertifikat",
+    en: "Certified Independent Study",
     role: "PT TalentHub Digital Indonesia",
     date: "Feb 2024 – Jun 2024",
   },
   {
-    title: "Ketua Bidang Seni dan Olahraga", en: "Arts and Sports Division Lead",
+    title: "Ketua Bidang Seni dan Olahraga",
+    en: "Arts and Sports Division Lead",
     role: "HIMATIF, Universitas Widyatama",
     date: "Okt 2023 – Agu 2024",
   },
   {
-    title: "Member GDSC Widyatama", en: "GDSC Widyatama Member",
+    title: "Member GDSC Widyatama",
+    en: "GDSC Widyatama Member",
     role: "Google Developer Student Club",
     date: "Okt 2023 – Agu 2024",
   },
   {
-    title: "Staff Divisi Seni dan Olahraga", en: "Arts and Sports Division Staff",
+    title: "Staff Divisi Seni dan Olahraga",
+    en: "Arts and Sports Division Staff",
     role: "HIMATIF, Universitas Widyatama",
     date: "Okt 2022 – Agu 2023",
   },
 ];
 
-const techStack = ["Figma", "UI/UX Design", "HTML", "CSS", "JavaScript", "React", "Next.js", "Node.js", "MySQL", "Flutter", "Dart", "VS Code", "Git", "GitHub", "Vercel", "Postman (Basic)"];
+const techStack = [
+  "Figma",
+  "UI/UX Design",
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Node.js",
+  "NestJS",
+  "PostgreSQL",
+  "MySQL",
+  "Prisma",
+  "Tailwind CSS",
+  "Flutter",
+  "Dart",
+  "VS Code",
+  "Git",
+  "GitHub",
+  "Vercel",
+  "Postman (Basic)",
+];
+
+const CERTIFICATES = 3;
 
 const icons: Record<string, ReactNode> = {
   pin: (
@@ -73,6 +431,17 @@ const icons: Record<string, ReactNode> = {
       <path d="M5 12h14M14 7l5 5-5 5" />
     </svg>
   ),
+  external: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  ),
+  copy: (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="9" y="9" width="11" height="11" rx="2" />
+      <path d="M5 15V6a2 2 0 0 1 2-2h9" />
+    </svg>
+  ),
   sun: (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="12" cy="12" r="4" />
@@ -90,23 +459,360 @@ function Icon({ name }: { name: keyof typeof icons }) {
   return <span className="icon">{icons[name]}</span>;
 }
 
-// Baca tema tersimpan satu kali di awal, supaya pilihan tema tidak tertimpa
-// saat komponen pertama kali dirender (termasuk di React StrictMode).
+// ---------- Helper interaksi ----------
+
+// Simpan posisi kursor di elemen (dipakai efek sorot/spotlight lewat CSS).
+function pointer(e: ReactMouseEvent<HTMLElement>) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  el.style.setProperty("--my", `${e.clientY - r.top}px`);
+}
+
+// Sorot + sedikit miring 3D mengikuti kursor.
+function tiltMove(e: ReactMouseEvent<HTMLElement>) {
+  pointer(e);
+  if (reduced) return;
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width - 0.5;
+  const py = (e.clientY - r.top) / r.height - 0.5;
+  el.style.setProperty("--ry", `${(px * 9).toFixed(2)}deg`);
+  el.style.setProperty("--rx", `${(-py * 9).toFixed(2)}deg`);
+}
+
+function tiltLeave(e: ReactMouseEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty("--rx", "0deg");
+  e.currentTarget.style.setProperty("--ry", "0deg");
+}
+
+const delay = (n: number) => ({ "--d": `${n * 80}ms` }) as CSSProperties;
+
+function useTypewriter(words: string[]) {
+  const [text, setText] = useState(words[0] ?? "");
+  useEffect(() => {
+    if (reduced) return;
+    let w = 0;
+    let c = 0;
+    let deleting = false;
+    let timer = 0;
+    const tick = () => {
+      const word = words[w] ?? "";
+      c += deleting ? -1 : 1;
+      setText(word.slice(0, c));
+      let wait = deleting ? 35 : 75;
+      if (!deleting && c === word.length) {
+        deleting = true;
+        wait = 1500;
+      } else if (deleting && c === 0) {
+        deleting = false;
+        w = (w + 1) % words.length;
+        wait = 300;
+      }
+      timer = window.setTimeout(tick, wait);
+    };
+    timer = window.setTimeout(tick, 500);
+    return () => window.clearTimeout(timer);
+  }, [words]);
+  return reduced ? (words[0] ?? "") : text;
+}
+
+function Counter({ to }: { to: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(reduced ? to : 0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reduced) return;
+    let raf = 0;
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry || !entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const step = (now: number) => {
+          const k = Math.min(1, (now - start) / 1000);
+          setN(Math.round(to * (1 - Math.pow(1 - k, 3))));
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [to]);
+  return <span ref={ref}>{n}</span>;
+}
+
+// ---------- Ilustrasi kartu proyek ----------
+
+function ShotMock({ url, src }: { url: string; src: string }) {
+  return (
+    <div className="mock mock-shot" aria-hidden="true">
+      <div className="mock-bar">
+        <i />
+        <i />
+        <i />
+        <span>{url}</span>
+      </div>
+      <img src={src} alt="" />
+    </div>
+  );
+}
+
+function RmaVisual() {
+  const shot = siteShot("rma");
+  if (shot) return <ShotMock url="rma-motors.vercel.app" src={shot} />;
+  return (
+    <div className="mock mock-rma" aria-hidden="true">
+      <div className="mock-bar">
+        <i />
+        <i />
+        <i />
+        <span>rma-motors.vercel.app</span>
+      </div>
+      <div className="mock-body">
+        <small>MARKETPLACE MOBIL BEKAS</small>
+        <strong>
+          Beli mobil <em>impianmu.</em>
+        </strong>
+        <svg viewBox="0 0 120 50" className="mock-car">
+          <path d="M8 32c0-3 2-5 5-6l9-12c2-3 5-4 8-4h38c4 0 7 1 9 4l11 12c6 1 10 3 10 8v4c0 2-1 3-3 3h-5a8 8 0 0 1-16 0H46a8 8 0 0 1-16 0h-8c-2 0-4-1-4-3v-6Zm22-6h22V16H34l-4 10Zm30 0h24L74 16H60v10Z" />
+          <circle cx="38" cy="42" r="5" />
+          <circle cx="86" cy="42" r="5" />
+        </svg>
+        <div className="mock-search">
+          <span />
+          <span />
+          <span />
+          <b />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NusairVisual() {
+  const shot = siteShot("nusair");
+  if (shot) return <ShotMock url="nusair.vercel.app" src={shot} />;
+  return (
+    <div className="mock mock-nusair" aria-hidden="true">
+      <div className="mock-bar">
+        <i />
+        <i />
+        <i />
+        <span>nusair.vercel.app</span>
+      </div>
+      <div className="mock-body">
+        <small>DISCOVER INDONESIA</small>
+        <strong>
+          Jelajahi yang <em>tersembunyi.</em>
+        </strong>
+        <svg viewBox="0 0 160 60" className="mock-mount">
+          <path d="M0 60 38 18l14 16 20-30 28 38 14-14 46 32H0Z" />
+        </svg>
+        <div className="mock-search">
+          <span />
+          <span />
+          <b />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PrototypeVisual() {
+  return (
+    <div className="mock-screens" aria-hidden="true">
+      <img className="shot shot-login" src={loginShot} alt="" />
+      <img className="shot shot-profile" src={profileShot} alt="" />
+    </div>
+  );
+}
+
+function StudyVisual() {
+  const shots = studyShots.slice(0, 2);
+  if (shots.length === 0) {
+    return (
+      <div className="study-fallback" aria-hidden="true">
+        <span>UI/UX</span>
+        <span>{"</>"}</span>
+      </div>
+    );
+  }
+  return (
+    <div className="mock-screens" aria-hidden="true">
+      {shots.map((shot, i) => (
+        <img
+          key={shot.src}
+          className={`shot shot-free ${i === 0 ? "shot-login" : "shot-profile"}`}
+          src={shot.src}
+          alt=""
+        />
+      ))}
+    </div>
+  );
+}
+
+function ProjectVisual({ id }: { id: string }) {
+  if (id === "rma") return <RmaVisual />;
+  if (id === "nusair") return <NusairVisual />;
+  if (id === "study") return <StudyVisual />;
+  return <PrototypeVisual />;
+}
+
+// Latar bergaya hero (grid + cahaya) yang dipakai di setiap bagian.
+function SectionBg({ variant }: { variant: "a" | "b" | "c" }) {
+  return (
+    <div className={`hero-bg sec-bg ${variant}`} aria-hidden="true">
+      <span className="blob b1" />
+      <span className="blob b2" />
+      <span className="spotlight" />
+    </div>
+  );
+}
+
+function ProjectModal({
+  project,
+  language,
+  onClose,
+}: {
+  project: Project;
+  language: Lang;
+  onClose: () => void;
+}) {
+  const t = copy[language];
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const gallery = galleryOf(project.id);
+
+  useEffect(() => {
+    const previousFocus = document.activeElement as HTMLElement | null;
+    const previousOverflow = document.body.style.overflow;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus();
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+      previousFocus?.focus();
+    };
+  }, [onClose]);
+
+  return (
+    <div className="modal-backdrop" onClick={onClose} role="presentation">
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button ref={closeRef} className="modal-close" onClick={onClose} aria-label={t.close}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+
+        <div className="modal-visual project-visual">
+          <ProjectVisual id={project.id} />
+        </div>
+
+        <div className="modal-body">
+          <span className="card-label">{project.label[language]}</span>
+          <h3 id="modal-title">{project.title[language]}</h3>
+          <p className="modal-desc">{project.desc[language]}</p>
+
+          <h4>{t.mainFeatures}</h4>
+          <ul className="feature-list">
+            {project.features[language].map((f) => (
+              <li key={f}>{f}</li>
+            ))}
+          </ul>
+
+          {gallery.length > 0 && (
+            <>
+              <h4>{t.gallery}</h4>
+              <div className="gallery">
+                {gallery.map((g) => (
+                  <figure key={g.src}>
+                    <img src={g.src} alt={`${project.title[language]} — ${g.caption[language]}`} />
+                    <figcaption>{g.caption[language]}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </>
+          )}
+
+          <p className="modal-role">
+            <b>{t.roleLabel}:</b> {project.role[language]}
+          </p>
+          <div className="tags">
+            {project.tags.map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+          {project.note && <p className="modal-note">{project.note[language]}</p>}
+
+          {(project.live || project.code) && (
+            <div className="project-links modal-links">
+              {project.live && (
+                <a className="pill-link solid" href={project.live} target="_blank" rel="noreferrer">
+                  {t.openSite} <Icon name="external" />
+                </a>
+              )}
+              {project.code && (
+                <a className="pill-link" href={project.code} target="_blank" rel="noreferrer">
+                  GitHub <Icon name="external" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------- Halaman ----------
+
 function getInitialDark(): boolean {
   try {
     const saved = localStorage.getItem("rafi-theme");
     if (saved) return saved === "dark";
   } catch {
-    // localStorage bisa diblokir; abaikan dan ikuti preferensi sistem
+    // localStorage bisa diblokir; ikuti preferensi sistem
   }
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+function getInitialLanguage(): Lang {
+  try {
+    return localStorage.getItem("rafi-language") === "en" ? "en" : "id";
+  } catch {
+    return "id";
+  }
+}
+
 function App() {
   const [dark, setDark] = useState(getInitialDark);
+  const [language, setLanguage] = useState<Lang>(getInitialLanguage);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [language, setLanguage] = useState<"id" | "en">(() => localStorage.getItem("rafi-language") === "en" ? "en" : "id");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [active, setActive] = useState("about");
+  const [scrolled, setScrolled] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const closeModal = useCallback(() => setOpenId(null), []);
+  const barRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
+  const typed = useTypewriter(t.roles);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -117,37 +823,123 @@ function App() {
     }
   }, [dark]);
 
-  useEffect(() => { localStorage.setItem("rafi-language", language); }, [language]);
+  useEffect(() => {
+    document.documentElement.lang = language;
+    try {
+      localStorage.setItem("rafi-language", language);
+    } catch {
+      // abaikan
+    }
+  }, [language]);
+
+  // Bar progres scroll + header yang berubah saat halaman digulir.
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        barRef.current?.style.setProperty("--p", max > 0 ? String(h.scrollTop / max) : "0");
+        setScrolled(h.scrollTop > 24);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  // Menu aktif mengikuti bagian yang sedang terlihat.
+  useEffect(() => {
+    const nodes = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((n): n is HTMLElement => n !== null);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) setActive(en.target.id);
+        });
+      },
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, []);
+
+  // Elemen muncul halus saat masuk layar.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>(".reveal:not(.in)");
+    if (reduced || !("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("in"));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add("in");
+            io.unobserve(en.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -6% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [filter, language]);
 
   const scrollTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
     setMenuOpen(false);
   };
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+      return;
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  const shown = projects.filter((p) => filter === "all" || p.type === filter);
+  const opened = projects.find((p) => p.id === openId) ?? null;
+  const filters: { key: Filter; label: string }[] = [
+    { key: "all", label: t.filterAll },
+    { key: "web", label: t.filterWeb },
+    { key: "mobile", label: t.filterMobile },
+  ];
+  const marquee = [...techStack, ...techStack];
+
   return (
     <main>
-      <header className="site-header">
+      <div className="progress" ref={barRef} aria-hidden="true" />
+
+      <header className={`site-header${scrolled ? " scrolled" : ""}`}>
         <a className="brand" href="#about" aria-label={t.top}>
           RA<span>.</span>
         </a>
 
-        <button
-          className="menu-button"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-expanded={menuOpen}
-          aria-label={t.openMenu}
-        >
-          <span />
-          <span />
-        </button>
-
         <nav className={menuOpen ? "nav-open" : ""} aria-label="Main navigation">
-          {t.nav.map((label, index) => (
-            <button key={label} onClick={() => scrollTo(["about", "projects", "experience", "skills", "contact"][index])}>
-              {label}
-            </button>
-          ))}
+          {t.nav.map((label, index) => {
+            const id = sectionIds[index] ?? "about";
+            return (
+              <button
+                key={id}
+                className={active === id ? "active" : ""}
+                onClick={() => scrollTo(id)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </nav>
+
         <div className="header-controls">
           <button
             className="theme-toggle"
@@ -163,144 +955,214 @@ function App() {
           >
             {language === "id" ? "EN" : "ID"}
           </button>
+          <button
+            className="menu-button"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
+            aria-label={t.openMenu}
+          >
+            <span />
+            <span />
+          </button>
         </div>
       </header>
 
-      <section className="hero section-shell" id="about">
-        <div className="hero-copy">
-          <div className="eyebrow">
-            <span className="status-dot" /> {t.available}
-          </div>
-          <h1>
-            Rafi Muhammad <span>Arif</span>
-          </h1>
-          <p className="hero-role">{t.role}</p>
-          <p className="hero-intro">
-            {t.intro}
-          </p>
-
-          <div className="hero-actions">
-            <button className="primary-button" onClick={() => scrollTo("projects")}>
-              {t.projectsButton} <Icon name="arrow" />
-            </button>
-            <a className="text-link" href={`mailto:${EMAIL}`}>
-              {t.contactButton}
-            </a>
-          </div>
-
-          <div className="contact-line">
-            <span>
-              <Icon name="pin" /> Bandung, Indonesia
-            </span>
-            <a href={`mailto:${EMAIL}`}>
-              <Icon name="mail" /> {EMAIL}
-            </a>
-          </div>
+      <div className="fx hero-wrap" onMouseMove={pointer}>
+        <div className="hero-bg" aria-hidden="true">
+          <span className="blob b1" />
+          <span className="blob b2" />
+          <span className="spotlight" />
         </div>
 
-        <div className="hero-visual">
-          <div className="portrait-card">
-            <img className="portrait-photo" src={profilePhoto} alt="Potret Rafi Muhammad Arif" />
-            <div className="portrait-grid" />
-          </div>
-          <div className="hero-stamp">
-            <span>{t.based}</span>
-            <strong>BDG</strong>
-          </div>
-        </div>
-      </section>
-
-      <section className="section-shell projects-section" id="projects">
-        <div className="section-heading">
-          <div>
-            <span className="section-kicker">{t.projectsKicker}</span>
-            <h2>{t.projectsTitle}</h2>
-          </div>
-          <p>{t.projectsSub}</p>
-        </div>
-
-        <div className="bento-grid">
-          <article className="project-card featured">
-            <div className="project-image screens">
-              <img
-                className="shot shot-login"
-                src={loginShot}
-                alt="Halaman login prototipe aplikasi absensi"
-              />
-              <img
-                className="shot shot-profile"
-                src={profileShot}
-                alt="Halaman profil prototipe aplikasi absensi"
-              />
-              <span className="project-number">01</span>
+        <section className="hero section-shell" id="about">
+          <div className="hero-copy">
+            <div className="eyebrow reveal">
+              <span className="status-dot" /> {t.available}
             </div>
-            <div className="project-content">
-              <div>
-                <span className="card-label">{t.prototype}</span>
-                <h3>{t.attendance}</h3>
-                <p>
-                  {t.attendanceDesc}
-                </p>
-              </div>
-              <div className="tags">
-                <span>Flutter</span>
-                <span>Dart</span>
-              </div>
-            </div>
-          </article>
-
-          <article className="project-card compact blue-card">
-            <span className="project-number">02</span>
-            <div className="mini-window">
-              <span />
-              <span />
-              <span />
-              <div>UI</div>
-            </div>
-            <span className="card-label">{t.learning}</span>
-            <h3>{t.independent}</h3>
-            <p>
-              {t.independentDesc}
+            <h1 className="reveal" style={delay(1)}>
+              Rafi Muhammad <span>Arif</span>
+            </h1>
+            <p className="hero-typed reveal" style={delay(2)} aria-label={t.role}>
+              {t.iAm} <b>{typed}</b>
+              <i className="caret" />
             </p>
-          </article>
+            <p className="hero-role reveal" style={delay(2)}>
+              {t.role}
+            </p>
+            <p className="hero-intro reveal" style={delay(3)}>
+              {t.intro}
+            </p>
 
-          <article className="project-card compact">
-            <span className="project-number">03</span>
-            <div className="project-orbit" aria-hidden="true">
-              <span>WEB</span>
+            <div className="hero-actions reveal" style={delay(4)}>
+              <button className="primary-button" onClick={() => scrollTo("projects")}>
+                {t.projectsButton} <Icon name="arrow" />
+              </button>
+              <a className="text-link" href={`mailto:${EMAIL}`}>
+                {t.contactButton}
+              </a>
             </div>
-            <span className="card-label">{t.groupProject}</span>
-            <h3>{t.carSite}</h3>
-            <p>{t.carDesc}</p>
-          </article>
 
-          <article className="project-card stack-card" id="skills">
-            <span className="card-label">{t.toolbox}</span>
-            <h3>{t.tech}</h3>
-            <div className="stack-list">
-              {techStack.map((item) => (
-                <span key={item}>{item}</span>
-              ))}
+            <div className="contact-line reveal" style={delay(5)}>
+              <span>
+                <Icon name="pin" /> Bandung, Indonesia
+              </span>
+              <a href={`mailto:${EMAIL}`}>
+                <Icon name="mail" /> {EMAIL}
+              </a>
             </div>
-          </article>
+          </div>
 
-          <article className="project-card certificate-card">
-            <span className="card-label">{t.learning}</span>
-            <h3>{t.certificates}</h3>
-            <div className="certificate-row">
-              <div>
-                <strong>3</strong>
-                <span>{t.certificates}</span>
-              </div>
-              <p>{t.certDesc}</p>
+          <div className="hero-visual reveal" style={delay(2)}>
+            <div className="portrait-card tilt" onMouseMove={tiltMove} onMouseLeave={tiltLeave}>
+              <img className="portrait-photo" src={profilePhoto} alt="Potret Rafi Muhammad Arif" />
+              <div className="portrait-grid" />
             </div>
-          </article>
+            <span className="float-chip c1">Next.js</span>
+            <span className="float-chip c2">Flutter</span>
+            <span className="float-chip c3">Figma</span>
+            <div className="hero-stamp">
+              <span>{t.based}</span>
+              <strong>BDG</strong>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section className="fx projects-section" id="projects" onMouseMove={pointer}>
+        <SectionBg variant="a" />
+        <div className="section-shell">
+          <div className="section-heading reveal">
+            <div>
+              <span className="section-kicker">{t.projectsKicker}</span>
+              <h2>{t.projectsTitle}</h2>
+            </div>
+            <p>{t.projectsSub}</p>
+          </div>
+
+          <div className="filters reveal" role="tablist" aria-label="Filter proyek">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                role="tab"
+                aria-selected={filter === f.key}
+                className={filter === f.key ? "on" : ""}
+                onClick={() => setFilter(f.key)}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="project-grid">
+            {shown.map((p, i) => (
+              <article
+                className="project-card spot reveal"
+                key={p.id}
+                style={delay(i)}
+                role="button"
+                tabIndex={0}
+                aria-label={`${p.title[language]} — ${t.details}`}
+                onMouseMove={pointer}
+                onClick={() => setOpenId(p.id)}
+                onKeyDown={(e: ReactKeyboardEvent<HTMLElement>) => {
+                  if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    setOpenId(p.id);
+                  }
+                }}
+              >
+                <div className="project-visual">
+                  <ProjectVisual id={p.id} />
+                  <span className="project-number">0{projects.indexOf(p) + 1}</span>
+                </div>
+                <div className="project-content">
+                  <span className="card-label">{p.label[language]}</span>
+                  <h3>{p.title[language]}</h3>
+                  <p>{p.desc[language]}</p>
+                  <div className="tags">
+                    {p.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </div>
+                  <div className="project-links">
+                    {p.live && (
+                      <a
+                        className="pill-link solid"
+                        href={p.live}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {t.live} <Icon name="external" />
+                      </a>
+                    )}
+                    {p.code && (
+                      <a
+                        className="pill-link"
+                        href={p.code}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {t.code} <Icon name="external" />
+                      </a>
+                    )}
+                    <span className="more">
+                      {t.details} <Icon name="arrow" />
+                    </span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
-      <section className="experience-section" id="experience">
+      <section className="fx skills-section" id="skills" onMouseMove={pointer}>
+        <SectionBg variant="b" />
         <div className="section-shell">
-          <div className="section-heading light-heading">
+          <div className="section-heading reveal">
+            <div>
+              <span className="section-kicker">{t.toolboxKicker}</span>
+              <h2>{t.toolboxTitle}</h2>
+            </div>
+            <p>{t.toolboxSub}</p>
+          </div>
+        </div>
+
+        <div className="marquee reveal" aria-label="Tech stack">
+          <div className="marquee-track">
+            {marquee.map((item, i) => (
+              <span key={`${item}-${i}`} aria-hidden={i >= techStack.length}>
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="section-shell">
+          <div className="stats">
+            {[
+              { n: projects.length, label: t.statProjects },
+              { n: techStack.length, label: t.statTech },
+              { n: CERTIFICATES, label: t.statCerts },
+              { n: timeline.length, label: t.statExp },
+            ].map((s, i) => (
+              <div className="stat reveal" key={s.label} style={delay(i)}>
+                <strong>
+                  <Counter to={s.n} />
+                </strong>
+                <span>{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="fx experience-section" id="experience" onMouseMove={pointer}>
+        <SectionBg variant="c" />
+        <div className="section-shell">
+          <div className="section-heading light-heading reveal">
             <div>
               <span className="section-kicker">{t.journey}</span>
               <h2>{t.journeyTitle}</h2>
@@ -308,53 +1170,68 @@ function App() {
             <p>{t.journeySub}</p>
           </div>
 
-          <div className="experience-layout">
-            <div className="timeline">
-              {timeline.map(({ title, en, role, date }, index) => (
-                <article className="timeline-item" key={`${title}-${date}`}>
-                  <span className="timeline-index">0{index + 1}</span>
-                  <div>
-                    <h3>{language === "id" ? title : en}</h3>
-                    <p>{role}</p>
-                  </div>
-                  <time>{date}</time>
-                </article>
-              ))}
-            </div>
+          <div className="timeline">
+            {timeline.map(({ title, en, role, date }, index) => (
+              <article
+                className="timeline-item spot reveal"
+                key={`${title}-${date}`}
+                style={delay(index)}
+                onMouseMove={pointer}
+              >
+                <span className="timeline-index">0{index + 1}</span>
+                <div>
+                  <h3>{language === "id" ? title : en}</h3>
+                  <p>{role}</p>
+                </div>
+                <time>{date}</time>
+              </article>
+            ))}
+          </div>
 
-            <aside className="learning-card">
+          <div className="now-block reveal" id="now">
+            <div className="now-head">
               <span className="card-label">{t.now}</span>
               <h3>{t.nowTitle}</h3>
-              <p>
-                {t.nowDesc}
-              </p>
-              <div className="learning-footer">
-                <span>{t.thesis}</span>
-                <span>Flutter</span>
-                <span>{t.webDev}</span>
-              </div>
-            </aside>
+              <p>{t.nowDesc}</p>
+            </div>
+            <div className="now-grid">
+              {t.nowItems.map((item, i) => (
+                <div className="now-item" key={item.title}>
+                  <span className="now-index">0{i + 1}</span>
+                  <strong>{item.title}</strong>
+                  <p>{item.text}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="contact-section section-shell" id="contact">
-        <span className="section-kicker">{t.contactKicker}</span>
-        <h2>
-          {t.contactTitle}
-          <br />
-          {t.contactLine}
-        </h2>
-        <a className="contact-email" href={`mailto:${EMAIL}`}>
-          {EMAIL} <Icon name="arrow" />
-        </a>
-        <div className="cv-actions">
-          <a className="primary-button" href="/cv-indonesia.pdf" download>
-            {t.cvIndonesia}
-          </a>
-          <a className="text-link" href="/cv-english.pdf" download>
-            {t.cvEnglish}
-          </a>
+      <section className="fx contact-section" id="contact" onMouseMove={pointer}>
+        <SectionBg variant="a" />
+        <div className="section-shell">
+          <span className="section-kicker reveal">{t.contactKicker}</span>
+          <h2 className="reveal" style={delay(1)}>
+            {t.contactTitle}
+            <br />
+            <span className="grad">{t.contactLine}</span>
+          </h2>
+          <div className="contact-actions reveal" style={delay(2)}>
+            <a className="contact-email" href={`mailto:${EMAIL}`}>
+              {EMAIL} <Icon name="arrow" />
+            </a>
+            <button className="copy-button" onClick={copyEmail}>
+              <Icon name="copy" /> {copied ? t.copied : t.copyEmail}
+            </button>
+          </div>
+          <div className="cv-actions reveal" style={delay(3)}>
+            <a className="primary-button" href="/cv-indonesia.pdf" download>
+              {t.cvIndonesia}
+            </a>
+            <a className="text-link" href="/cv-english.pdf" download>
+              {t.cvEnglish}
+            </a>
+          </div>
         </div>
       </section>
 
@@ -373,6 +1250,8 @@ function App() {
           <a href={`mailto:${EMAIL}`}>Email</a>
         </div>
       </footer>
+
+      {opened && <ProjectModal project={opened} language={language} onClose={closeModal} />}
     </main>
   );
 }
