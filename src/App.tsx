@@ -159,6 +159,7 @@ type Project = {
   note?: Record<Lang, string>;
   tags: string[];
   live?: string;
+  liveOffline?: boolean;
   code?: string;
 };
 
@@ -199,6 +200,7 @@ const projects: Project[] = [
     },
     tags: ["Next.js", "TypeScript", "Prisma", "PostgreSQL", "Tailwind CSS"],
     live: "https://rma-motors.vercel.app",
+    liveOffline: true,
     code: "https://github.com/rafimhmdarif/RMA-Motors",
   },
   {
@@ -235,6 +237,7 @@ const projects: Project[] = [
     },
     tags: ["Next.js", "NestJS", "Prisma", "PostgreSQL", "JWT"],
     live: "https://nusair.vercel.app",
+    liveOffline: true,
     code: "https://github.com/rafimhmdarif/nusair",
   },
   {
@@ -1086,15 +1089,22 @@ function App() {
                   </div>
                   <div className="project-links">
                     {p.live && (
-                      <a
-                        className="pill-link solid"
-                        href={p.live}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        {t.live} <Icon name="external" />
-                      </a>
+                      <div className="demo-cell">
+                        <a
+                          className="pill-link solid"
+                          href={p.live}
+                          target="_blank"
+                          rel="noreferrer"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {t.live} <Icon name="external" />
+                        </a>
+                        {p.liveOffline && (
+                          <span className="demo-offline">
+                            {language === "en" ? "Demo is currently offline" : "Demo sedang offline"}
+                          </span>
+                        )}
+                      </div>
                     )}
                     {p.code && (
                       <a
