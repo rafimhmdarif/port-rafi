@@ -1014,13 +1014,13 @@ function App() {
                 </button>
                 {contactOpen && (
                   <div className="contact-menu" role="menu">
-                    <a
+                    <button
+                      type="button"
                       role="menuitem"
-                      href={`mailto:${EMAIL}`}
-                      onClick={() => setContactOpen(false)}
+                      onClick={() => copyEmail()}
                     >
-                      Email
-                    </a>
+                      {copied ? t.copied : "Email (salin)"}
+                    </button>
                     <a
                       role="menuitem"
                       href={WHATSAPP}
