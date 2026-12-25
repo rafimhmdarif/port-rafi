@@ -15,11 +15,23 @@
   border: 1px solid rgba(255, 255, 255, 0.12);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
-.contact-menu a {
+.contact-menu a,
+.contact-menu button {
+  display: block;
+  width: 100%;
+  margin: 0;
   padding: 8px 12px;
+  border: none;
   border-radius: 6px;
+  background: none;
   color: #f2f2ee;
+  text-align: left;
   text-decoration: none;
+  font-family: inherit;
   font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
 }
-.contact-menu a:hover { background: rgba(255, 255, 255, 0.08); }
+.contact-menu a:hover,
+.contact-menu button:hover { background: rgba(255, 255, 255, 0.08); }
