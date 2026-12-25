@@ -10,11 +10,13 @@ import {
 } from "react";
 import profilePhoto from "./assets/rafi-profile.jpg";
 import loginShot from "./assets/prototype-login.jpg";
+import "./contact-menu.css";
 import profileShot from "./assets/prototype-profile.jpg";
 
 const EMAIL = "rafi.arif2003@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/rafi-muhammad-arif-6a8568175/";
 const GITHUB = "https://github.com/rafimhmdarif";
+const WHATSAPP = "https://wa.me/6281225605128";
 
 type Lang = "id" | "en";
 type Filter = "all" | "web" | "mobile";
@@ -812,6 +814,7 @@ function App() {
   const [scrolled, setScrolled] = useState(false);
   const [copied, setCopied] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const closeModal = useCallback(() => setOpenId(null), []);
   const barRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
@@ -1000,9 +1003,36 @@ function App() {
               <button className="primary-button" onClick={() => scrollTo("projects")}>
                 {t.projectsButton} <Icon name="arrow" />
               </button>
-              <a className="text-link" href={`mailto:${EMAIL}`}>
-                {t.contactButton}
-              </a>
+              <div className="contact-choice">
+                <button
+                  type="button"
+                  className="text-link contact-toggle"
+                  aria-expanded={contactOpen}
+                  onClick={() => setContactOpen(!contactOpen)}
+                >
+                  {t.contactButton}
+                </button>
+                {contactOpen && (
+                  <div className="contact-menu" role="menu">
+                    <a
+                      role="menuitem"
+                      href={`mailto:${EMAIL}`}
+                      onClick={() => setContactOpen(false)}
+                    >
+                      Email
+                    </a>
+                    <a
+                      role="menuitem"
+                      href={WHATSAPP}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={() => setContactOpen(false)}
+                    >
+                      WhatsApp
+                    </a>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="contact-line reveal" style={delay(5)}>
