@@ -10,7 +10,12 @@ import {
 } from "react";
 import profilePhoto from "./assets/rafi-profile.jpg";
 import loginShot from "./assets/prototype-login.jpg";
+import instansiHome from "./assets/instansi-beranda.png";
+import instansiApproval from "./assets/instansi-persetujuan.png";
+import instansiDashboard from "./assets/instansi-dasbor.png";
+import instansiReport from "./assets/instansi-laporan.png";
 import "./contact-menu.css";
+import "./instansi.css";
 import profileShot from "./assets/prototype-profile.jpg";
 
 const EMAIL = "rafi.arif2003@gmail.com";
@@ -161,13 +166,57 @@ type Project = {
   note?: Record<Lang, string>;
   tags: string[];
   live?: string;
+  liveLabel?: Record<Lang, string>;
+  liveAlt?: { href: string; label: Record<Lang, string> };
   liveOffline?: boolean;
   code?: string;
 };
 
 const soloRole = { id: "Pengembang tunggal (full-stack)", en: "Solo developer (full-stack)" };
 
+const FIGMA_INSTANSI = "https://www.figma.com/proto/l2rYjvgHATLqFlrmz7qvCv/";
+
 const projects: Project[] = [
+  {
+    id: "instansi",
+    type: "mobile",
+    title: { id: "Absensi Real-time Instansi", en: "Real-time Attendance for Government Offices" },
+    label: { id: "Konsep pribadi · UI/UX", en: "Personal concept · UI/UX" },
+    desc: {
+      id: "Konsep aplikasi absensi untuk instansi pemerintahan. Pegawai absen dengan GPS dan selfie serta mengajukan izin lewat HP, sedangkan atasan memantau tim dan memutuskan pengajuan dari HP atau desktop.",
+      en: "An attendance app concept for government offices. Employees check in with GPS and a selfie and request leave on mobile, while supervisors monitor the team and decide on requests from mobile or desktop.",
+    },
+    role: { id: "UI/UX Designer (proyek pribadi)", en: "UI/UX Designer (personal project)" },
+    features: {
+      id: [
+        "28 layar yang saling terhubung: mobile untuk pegawai, mobile dan desktop untuk atasan",
+        "Absen masuk dengan verifikasi lokasi GPS dan selfie",
+        "Pengajuan izin, cuti, dan sakit, dengan formulir yang menyesuaikan jenisnya",
+        "Persetujuan izin: setujui, tolak, atau batalkan keputusan",
+        "Dasbor atasan yang menonjolkan hal yang perlu ditindaklanjuti",
+        "Laporan mingguan, aturan absensi, dan alur lupa kata sandi",
+      ],
+      en: [
+        "28 connected screens: mobile for employees, mobile and desktop for supervisors",
+        "Check-in with GPS location and selfie verification",
+        "Permission, annual leave, and sick leave requests, with forms that adapt to each type",
+        "Leave approval: approve, reject, or undo a decision",
+        "A supervisor dashboard that highlights what needs action",
+        "Weekly report, attendance rules, and a forgot-password flow",
+      ],
+    },
+    note: {
+      id: "Ini prototipe Figma, bukan aplikasi jadi. Semua nama dan angka adalah data contoh.",
+      en: "This is a Figma prototype, not a finished app. All names and numbers are sample data, and the interface is in Indonesian.",
+    },
+    tags: ["Figma", "UI/UX Design", "Prototyping"],
+    live: `${FIGMA_INSTANSI}?node-id=5-2&starting-point-node-id=5%3A2&scaling=scale-down`,
+    liveLabel: { id: "Coba prototipe", en: "Try prototype" },
+    liveAlt: {
+      href: `${FIGMA_INSTANSI}?node-id=2003-37&starting-point-node-id=2003%3A37&scaling=scale-down`,
+      label: { id: "Versi desktop", en: "Desktop version" },
+    },
+  },
   {
     id: "rma",
     type: "web",
@@ -345,6 +394,14 @@ const studyShots: Shot[] = Object.entries(studyModules)
   });
 
 function galleryOf(id: string): Shot[] {
+  if (id === "instansi") {
+    return [
+      { src: instansiHome, caption: { id: "Beranda pegawai", en: "Employee home" } },
+      { src: instansiApproval, caption: { id: "Persetujuan izin", en: "Leave approval" } },
+      { src: instansiDashboard, caption: { id: "Dasbor atasan (desktop)", en: "Supervisor dashboard (desktop)" } },
+      { src: instansiReport, caption: { id: "Laporan mingguan (desktop)", en: "Weekly report (desktop)" } },
+    ];
+  }
   if (id === "attendance") {
     return [
       { src: loginShot, caption: { id: "Login", en: "Login" } },
@@ -663,7 +720,17 @@ function StudyVisual() {
   );
 }
 
+function InstansiVisual() {
+  return (
+    <div className="instansi-visual" aria-hidden="true">
+      <img className="instansi-desktop" src={instansiDashboard} alt="" />
+      <img className="instansi-phone" src={instansiHome} alt="" />
+    </div>
+  );
+}
+
 function ProjectVisual({ id }: { id: string }) {
+  if (id === "instansi") return <InstansiVisual />;
   if (id === "rma") return <RmaVisual />;
   if (id === "nusair") return <NusairVisual />;
   if (id === "study") return <StudyVisual />;
@@ -744,7 +811,7 @@ function ProjectModal({
           {gallery.length > 0 && (
             <>
               <h4>{t.gallery}</h4>
-              <div className="gallery">
+              <div className={`gallery gallery-${project.id}`}>
                 {gallery.map((g) => (
                   <figure key={g.src}>
                     <img src={g.src} alt={`${project.title[language]} — ${g.caption[language]}`} />
@@ -769,7 +836,12 @@ function ProjectModal({
             <div className="project-links modal-links">
               {project.live && (
                 <a className="pill-link solid" href={project.live} target="_blank" rel="noreferrer">
-                  {t.openSite} <Icon name="external" />
+                  {project.liveLabel?.[language] ?? t.openSite} <Icon name="external" />
+                </a>
+              )}
+              {project.liveAlt && (
+                <a className="pill-link" href={project.liveAlt.href} target="_blank" rel="noreferrer">
+                  {project.liveAlt.label[language]} <Icon name="external" />
                 </a>
               )}
               {project.code && (
@@ -1145,7 +1217,7 @@ function App() {
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          {t.live} <Icon name="external" />
+                          {p.liveLabel?.[language] ?? t.live} <Icon name="external" />
                         </a>
                         {p.liveOffline && (
                           <span className="demo-offline">

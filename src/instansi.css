@@ -1,0 +1,62 @@
+/* Kartu dan galeri proyek Absensi Real-time Instansi */
+.instansi-visual {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.instansi-visual img {
+  position: absolute;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.instansi-visual .instansi-desktop {
+  top: 16%;
+  left: 6%;
+  width: 72%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.instansi-visual .instansi-phone {
+  right: 7%;
+  bottom: 6%;
+  width: auto;
+  height: 80%;
+  border-radius: 12px;
+}
+
+.project-card:hover .instansi-desktop {
+  transform: translate(-4px, -4px);
+}
+
+.project-card:hover .instansi-phone {
+  transform: translate(4px, -4px);
+}
+
+.gallery.gallery-instansi {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.gallery.gallery-instansi figure:nth-child(-n + 2) img {
+  width: auto;
+  max-width: 100%;
+  max-height: 440px;
+  margin: 16px auto 8px;
+  border-radius: 12px;
+}
+
+@media (max-width: 560px) {
+  .gallery.gallery-instansi figure:nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .instansi-visual img {
+    transition: none;
+  }
+}
