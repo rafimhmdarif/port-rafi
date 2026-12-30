@@ -41,7 +41,7 @@ const copy = {
     based: "Based in",
     projectsKicker: "01 — Karya pilihan",
     projectsTitle: "Proyek yang saya banggakan.",
-    projectsSub: "Aplikasi yang saya bangun dan sudah bisa dicoba langsung.",
+    projectsSub: "Aplikasi yang saya rancang dan bangun sendiri.",
     filterAll: "Semua",
     filterWeb: "Web",
     filterMobile: "Mobile",
@@ -101,7 +101,7 @@ const copy = {
     based: "Based in",
     projectsKicker: "01 — Selected work",
     projectsTitle: "Projects I’m proud of.",
-    projectsSub: "Apps I built that you can try out right now.",
+    projectsSub: "Apps I designed and built myself.",
     filterAll: "All",
     filterWeb: "Web",
     filterMobile: "Mobile",
@@ -815,6 +815,7 @@ function App() {
   const [copied, setCopied] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const contactRef = useRef<HTMLDivElement>(null);
   const closeModal = useCallback(() => setOpenId(null), []);
   const barRef = useRef<HTMLDivElement>(null);
   const t = copy[language];
@@ -837,6 +838,23 @@ function App() {
       // abaikan
     }
   }, [language]);
+
+  // Menu kontak tertutup saat klik di luar menu atau tekan Escape.
+  useEffect(() => {
+    if (!contactOpen) return;
+    const onPointer = (e: PointerEvent) => {
+      if (!contactRef.current?.contains(e.target as Node)) setContactOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setContactOpen(false);
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [contactOpen]);
 
   // Bar progres scroll + header yang berubah saat halaman digulir.
   useEffect(() => {
@@ -1003,7 +1021,7 @@ function App() {
               <button className="primary-button" onClick={() => scrollTo("projects")}>
                 {t.projectsButton} <Icon name="arrow" />
               </button>
-              <div className="contact-choice">
+              <div className="contact-choice" ref={contactRef}>
                 <button
                   type="button"
                   className="text-link contact-toggle"
