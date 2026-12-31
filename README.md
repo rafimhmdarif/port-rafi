@@ -2,7 +2,7 @@
 
 Website portofolio pribadi untuk menampilkan proyek, pengalaman, dan keahlian saya sebagai mahasiswa Teknik Informatika yang berfokus pada pengembangan web dan mobile.
 
-Demo: [rafi-arif.vercel.app](https://rafi-arif.vercel.app)
+Demo: [rafiarif.pages.dev](https://rafiarif.pages.dev)
 
 ## Fitur
 
