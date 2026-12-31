@@ -16,12 +16,16 @@ import instansiDashboard from "./assets/instansi-dasbor.png";
 import instansiReport from "./assets/instansi-laporan.png";
 import "./contact-menu.css";
 import "./instansi.css";
+import "./cv.css";
 import profileShot from "./assets/prototype-profile.jpg";
 
 const EMAIL = "rafi.arif2003@gmail.com";
 const LINKEDIN = "https://www.linkedin.com/in/rafi-muhammad-arif-6a8568175/";
 const GITHUB = "https://github.com/rafimhmdarif";
 const WHATSAPP = "https://wa.me/6281225605128";
+// File CV ada di folder public, satu PDF per posisi dan bahasa.
+const cvFile = (role: "UIUX" | "Fullstack", lang: "id" | "en") =>
+  `/CV_Rafi_Muhammad_Arif_${role}_${lang.toUpperCase()}.pdf`;
 
 type Lang = "id" | "en";
 type Filter = "all" | "web" | "mobile";
@@ -36,7 +40,7 @@ const copy = {
   id: {
     nav: ["Tentang", "Proyek", "Keahlian", "Pengalaman", "Kontak"],
     available: "Tersedia untuk kesempatan baru",
-    role: "UI/UX Designer & Web Developer — Mahasiswa Teknik Informatika",
+    role: "UI/UX Designer & Web Developer — Lulusan Teknik Informatika",
     roles: ["UI/UX Designer", "Web Developer", "Full-stack Builder"],
     iAm: "Saya seorang",
     intro:
@@ -85,8 +89,9 @@ const copy = {
     contactLine: "Mari bikin bareng.",
     copyEmail: "Salin email",
     copied: "Tersalin!",
-    cvIndonesia: "Unduh CV Indonesia",
-    cvEnglish: "Unduh CV Inggris",
+    cvUiux: "Unduh CV UI/UX",
+    cvFullstack: "Unduh CV Fullstack",
+    cvOther: "Versi bahasa Inggris:",
     footer: "© 2026 Rafi Muhammad Arif",
     top: "Ke bagian atas",
     openMenu: "Buka menu navigasi",
@@ -96,7 +101,7 @@ const copy = {
   en: {
     nav: ["About", "Projects", "Skills", "Experience", "Contact"],
     available: "Open to new opportunities",
-    role: "UI/UX Designer & Web Developer — Informatics Engineering Student",
+    role: "UI/UX Designer & Web Developer — Informatics Engineering Graduate",
     roles: ["UI/UX Designer", "Web Developer", "Full-stack Builder"],
     iAm: "I'm a",
     intro:
@@ -145,8 +150,9 @@ const copy = {
     contactLine: "Let’s build it together.",
     copyEmail: "Copy email",
     copied: "Copied!",
-    cvIndonesia: "Download CV (Indonesian)",
-    cvEnglish: "Download CV (English)",
+    cvUiux: "Download UI/UX CV",
+    cvFullstack: "Download Full-Stack CV",
+    cvOther: "Indonesian version:",
     footer: "© 2026 Rafi Muhammad Arif",
     top: "Back to top",
     openMenu: "Open navigation menu",
@@ -298,7 +304,7 @@ const projects: Project[] = [
     label: { id: "Prototipe aplikasi mobile", en: "Mobile app prototype" },
     desc: {
       id: "Prototipe antarmuka aplikasi absensi berbasis Flutter (halaman login, daftar, dan profil) yang saya buat saat magang mandiri di Direktorat Ajudan Jenderal TNI Angkatan Darat. Data pada tampilan adalah data contoh.",
-      en: "A Flutter-based attendance app interface prototype (login, sign-up, and profile screens) created during my independent internship at the Directorate General of Adjutant of the Indonesian Army. The displayed data is sample data.",
+      en: "A Flutter-based attendance app interface prototype (login, sign-up, and profile screens) created during my independent internship at the Directorate of the Adjutant General, Indonesian Army. The displayed data is sample data.",
     },
     role: { id: "Pembuat prototipe antarmuka", en: "Interface prototype developer" },
     features: {
@@ -310,7 +316,7 @@ const projects: Project[] = [
       en: [
         "Login, sign-up, and profile screens",
         "Built with Flutter and Dart",
-        "Created during my independent internship at the Directorate General of Adjutant of the Indonesian Army (Sep 2024 – Jan 2025)",
+        "Created during my independent internship at the Directorate of the Adjutant General, Indonesian Army (Sep 2024 – Jan 2025)",
       ],
     },
     note: {
@@ -1355,13 +1361,23 @@ function App() {
             </button>
           </div>
           <div className="cv-actions reveal" style={delay(3)}>
-            <a className="primary-button" href="/cv-indonesia.pdf" download>
-              {t.cvIndonesia}
+            <a className="primary-button" href={cvFile("UIUX", language)} download>
+              {t.cvUiux}
             </a>
-            <a className="text-link" href="/cv-english.pdf" download>
-              {t.cvEnglish}
+            <a className="primary-button cv-alt" href={cvFile("Fullstack", language)} download>
+              {t.cvFullstack}
             </a>
           </div>
+          <p className="cv-other reveal" style={delay(3)}>
+            {t.cvOther}{" "}
+            <a href={cvFile("UIUX", language === "en" ? "id" : "en")} download>
+              UI/UX
+            </a>
+            {" · "}
+            <a href={cvFile("Fullstack", language === "en" ? "id" : "en")} download>
+              Fullstack
+            </a>
+          </p>
         </div>
       </section>
 

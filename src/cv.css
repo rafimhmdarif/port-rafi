@@ -1,0 +1,17 @@
+/* Tombol unduh CV di bagian kontak */
+.cv-actions .cv-alt {
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  box-shadow: none;
+}
+
+.cv-other {
+  margin-top: 18px;
+  font-size: 15px;
+}
+
+.cv-other a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

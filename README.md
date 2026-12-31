@@ -1,6 +1,6 @@
 # Rafi Muhammad Arif — Portfolio Website
 
-Website portofolio pribadi untuk menampilkan proyek, pengalaman, dan keahlian saya sebagai mahasiswa Teknik Informatika yang berfokus pada pengembangan web dan mobile.
+Website portofolio pribadi untuk menampilkan proyek, pengalaman, dan keahlian saya sebagai lulusan Teknik Informatika yang berfokus pada pengembangan web dan mobile.
 
 Demo: [rafiarif.pages.dev](https://rafiarif.pages.dev)
 
