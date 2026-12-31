@@ -1109,7 +1109,7 @@ function App() {
                       role="menuitem"
                       onClick={() => copyEmail()}
                     >
-                      {copied ? t.copied : "Email (salin)"}
+                      {copied ? t.copied : language === "en" ? "Email (copy)" : "Email (salin)"}
                     </button>
                     <a
                       role="menuitem"
